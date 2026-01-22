@@ -33,6 +33,7 @@
   border-radius: 50%;
   aspect-ratio: 1;
   color: white;
+  text-shadow: 0 0 3px black;
   font-size: 1.5rem;
   padding: 0.3em 0.6em;
   min-width: calc(3rem + 1.2em);
@@ -60,15 +61,160 @@
   margin-bottom: 2rem;
 
   & .color {
-    display: inline-block;
-    width: 0;
-    height: 1.8rem;
-    overflow: hidden;
-    padding-left: 1.8rem;
-    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
     top: 0.3rem;
   }
+}
+
+/* Color blindness accessibility mode */
+.accessibility-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1rem 0 0.5rem;
+}
+
+.mode-toggle.active {
+  border-color: hsl(155 60% 38%);
+}
+
+.settings-panel {
+  width: min(48rem, 100%);
+  border: 1px solid hsl(0 0% 35% / 40%);
+  border-radius: 0.75rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1.5rem;
+  background: hsl(0 0% 98% / 6%);
+}
+
+.settings-title {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.settings-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.2rem;
+  font-size: 0.95rem;
+  justify-content: center;
+}
+
+.settings-checkbox {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.indicator-target {
+  position: relative;
+  background-repeat: repeat;
+}
+
+.color-swatch {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.color-swatch-small {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.indicator-border {
+    position: absolute;
+    inset: -1px;
+    border: 3px solid hsl(0deg 0% 100%);
+    box-shadow: 0 0 2px hsl(0deg 0% 0%);
+    pointer-events: none;
+}
+
+.pattern-diagonal {
+  background-image: repeating-linear-gradient(
+    45deg,
+    hsl(0 0% 100% / 45%) 0 6px,
+    hsl(0 0% 100% / 0%) 6px 12px
+  );
+}
+
+.pattern-horizontal {
+  background-image: repeating-linear-gradient(
+    0deg,
+    hsl(0 0% 100% / 45%) 0 6px,
+    hsl(0 0% 100% / 0%) 6px 12px
+  );
+}
+
+.pattern-dots {
+  background-image: radial-gradient(
+    hsl(0 0% 100% / 65%) 2px,
+    hsl(0 0% 100% / 0%) 2px
+  );
+  background-size: 10px 10px;
+  background-position: center;
+}
+
+.pattern-grid {
+  background-image:
+    linear-gradient(hsl(0 0% 100% / 45%) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(0 0% 100% / 45%) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.shape-circle {
+  border-radius: 50%;
+}
+
+.shape-square {
+  border-radius: 0.6rem;
+}
+
+.indicator-target.shape-triangle {
+  border-radius: 0;
+  clip-path: polygon(50% 6%, 6% 96%, 94% 96%);
+}
+
+.indicator-border.shape-circle {
+  border-style: dashed;
+}
+
+.indicator-border.shape-square {
+  border-style: solid;
+}
+
+.indicator-border.shape-triangle {
+  border: none;
+}
+
+.button.shape-square {
+  border-radius: 0.6rem;
+}
+
+.button.shape-triangle {
+  border-radius: 0;
+  clip-path: polygon(50% 6%, 6% 96%, 94% 96%);
+}
+
+/* Add contrast to the point value */
+.point-value{
+    line-height: 0.85;
+    display: inline-block;
+    background-color: rgb(131 131 131 / 26%);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+}
+
+#root:has(.accessibility-bar .mode-toggle.active) .answer.checked::after
+{
+    top: 50%; /* Triangle-clip path prevents the element to overflow */
 }
 
 @media (min-width: 380px) {

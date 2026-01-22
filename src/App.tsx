@@ -4,29 +4,55 @@ import { useAutoAnimate } from "@formkit/auto-animate/react";
 
 import "./App.css";
 
-/*
-const fromCH = (c: number, h: number) => `lch(58.1 ${c} ${h})`;
+// Accessibility mode types
+type Pattern = "diagonal" | "dots" | "grid" | "horizontal";
+type BorderShape = "circle" | "square" | "triangle";
 
-const colors = [fromCH(40.7, 255.6), fromCH(67, 114.1), fromCH(70.9, 4.8)];
-*/
-const colors = ["#1b94d0", "#799600", "#e43074"];
+type IndicatorConfig = {
+  pattern: Pattern;
+  border: BorderShape;
+};
 
-const points = colors
-  .flatMap((color) => [
-    { value: 1, color },
-    { value: 2, color },
-    { value: 3, color },
-  ])
-  .sort(() => Math.random() - 0.5);
+const colorDefinitions = [
+  {
+    label: "Couleur A",
+    normal: "#1b94d0",
+    colorblind: "#0072B2",
+  },
+  {
+    label: "Couleur B",
+    normal: "#799600",
+    colorblind: "rgb(255 176 0)",
+  },
+  {
+    label: "Couleur C",
+    normal: "#e43074",
+    colorblind: "rgb(255 63 170)",
+  },
+];
+
+const defaultIndicators: IndicatorConfig[] = [
+  { pattern: "diagonal", border: "circle" },
+  { pattern: "dots", border: "square" },
+  { pattern: "grid", border: "triangle" },
+];
+
+const makePoints = (colorCount: number) => {
+  return Array.from({ length: colorCount }, (_, colorIndex) =>
+    [1, 2, 3].map((value) => ({ value, colorIndex })),
+  )
+    .flat()
+    .sort(() => Math.random() - 0.5);
+};
 
 const levelPatterns = ["C", "N", "CoN", "!CoN", "Co!N", "!Co!N", "!!Co!N"];
 
-const makeChallenge = (pattern: string) => {
+const makeChallenge = (pattern: string, colorCount: number) => {
   return {
     globalNot: pattern.match(/!!/) && Math.random() < 0.5,
     colorNot: pattern.match(/!C/) && Math.random() < 0.5,
-    color:
-      pattern.match(/C/) && colors[Math.floor(Math.random() * colors.length)],
+    colorIndex:
+      pattern.match(/C/) && Math.floor(Math.random() * colorCount),
     operand: pattern.match(/o/) && ["et", "ou"][Math.floor(Math.random() * 2)],
     numberNot: pattern.match(/!N/) && Math.random() < 0.5,
     number: pattern.match(/N/) && Math.ceil(Math.random() * 3),
@@ -34,14 +60,14 @@ const makeChallenge = (pattern: string) => {
 };
 
 const match = (
-  point: (typeof points)[0],
+  point: ReturnType<typeof makePoints>[0],
   challenge: ReturnType<typeof makeChallenge>,
 ) => {
   const colorMatch =
-    challenge.color == null ||
+    challenge.colorIndex == null ||
     (challenge.colorNot
-      ? challenge.color !== point.color
-      : challenge.color === point.color);
+      ? challenge.colorIndex !== point.colorIndex
+      : challenge.colorIndex === point.colorIndex);
 
   const numberMatch =
     challenge.number == null ||
@@ -51,7 +77,7 @@ const match = (
 
   const globalMatch =
     challenge.operand == null
-      ? challenge.color
+      ? challenge.colorIndex != null
         ? colorMatch
         : numberMatch
       : challenge.operand === "et"
@@ -66,15 +92,55 @@ function App() {
 
   const [level, setLevel] = useState(0);
   const [challenge, setChallenge] = useState(
-    makeChallenge(levelPatterns[level]),
+    makeChallenge(levelPatterns[level], colorDefinitions.length),
   );
+  const [points, setPoints] = useState(() =>
+    makePoints(colorDefinitions.length),
+  );
+  const [isColorBlindMode, setIsColorBlindMode] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showPatterns, setShowPatterns] = useState(true);
+  const [showBorders, setShowBorders] = useState(true);
+  const indicators = defaultIndicators;
   const [isFinished, setIsFinished] = useState(false);
+  const [checkedPoints, setCheckedPoints] = useState<Set<string>>(() => new Set());
+
+  const palette = isColorBlindMode
+    ? colorDefinitions.map((color) => color.colorblind)
+    : colorDefinitions.map((color) => color.normal);
+
+  const renderColorToken = (colorIndex: number, extraClassName?: string) => {
+    const indicator = indicators[colorIndex];
+    const indicatorClasses = [
+      "indicator-target",
+      isColorBlindMode && showPatterns ? `pattern-${indicator.pattern}` : "",
+      isColorBlindMode && showBorders ? `shape-${indicator.border}` : "",
+    ]
+      .filter(Boolean) // Remove empty strings trick
+      .join(" ");
+
+    return (
+      <span
+        className={`color-swatch ${indicatorClasses} ${extraClassName ?? ""}`.trim()}
+        style={{ backgroundColor: palette[colorIndex] }}
+        aria-label={colorDefinitions[colorIndex].label}
+      >
+        {isColorBlindMode && showBorders && (
+          <>
+            <span
+              className={`indicator-border shape-${indicator.border}`}
+              aria-hidden="true"
+            />
+          </>
+        )}
+      </span>
+    );
+  };
 
   useEffect(() => {
     console.log(challenge);
-    for (const button of document.getElementsByClassName("answer")) {
-      button.classList.remove("checked");
-    }
+    setCheckedPoints(new Set());
+    setIsFinished(false);
   }, [challenge]);
 
   return (
@@ -84,15 +150,10 @@ function App() {
         <br />
         {challenge.globalNot && <>pas&nbsp;( </>}
         {challenge.colorNot && <>pas&nbsp;( </>}
-        {challenge.color && (
-          <code
-            style={{
-              backgroundColor: challenge.color,
-            }}
-            className="color"
-          >
-            {challenge.color}
-          </code>
+        {challenge.colorIndex != null && (
+          <span className="color">
+            {renderColorToken(challenge.colorIndex)}
+          </span>
         )}
         {challenge.colorNot && <>&nbsp;)</>}
         {challenge.operand && <> {challenge.operand} </>}
@@ -104,28 +165,38 @@ function App() {
       <div ref={animationParent} className="buttons">
         {points.map((point) => (
           <button
-            key={point.value + point.color}
+            key={`${point.value}-${point.colorIndex}`}
             type="button"
             style={{
-              backgroundColor: point.color,
+              backgroundColor: palette[point.colorIndex],
             }}
-            className={`button answer ${match(point, challenge) ? "right" : "wrong"}`}
-            onClick={(event) => {
-              (event.target as HTMLButtonElement).classList.add("checked");
-
-              let allRightAnswersChecked = true;
-
-              for (const button of document.querySelectorAll(".answer.right")) {
-                allRightAnswersChecked =
-                  allRightAnswersChecked &&
-                  button.classList.contains("checked");
-              }
-
-              setIsFinished(allRightAnswersChecked);
+            className={`button answer ${isColorBlindMode ? `indicator-target ${showPatterns ? `pattern-${indicators[point.colorIndex].pattern}` : ""} ${showBorders ? `shape-${indicators[point.colorIndex].border}` : ""}` : ""} ${match(point, challenge) ? "right" : "wrong"} ${checkedPoints.has(`${point.value}-${point.colorIndex}`) ? "checked" : ""}`}
+            onClick={() => {
+              const pointKey = `${point.value}-${point.colorIndex}`;
+              setCheckedPoints((current) => {
+                const next = new Set(current);
+                next.add(pointKey);
+                const allRightAnswersChecked = points
+                  .filter((candidate) => match(candidate, challenge))
+                  .every(
+                    (candidate) =>
+                      next.has(`${candidate.value}-${candidate.colorIndex}`),
+                  );
+                setIsFinished(allRightAnswersChecked);
+                return next;
+              });
             }}
             disabled={isFinished}
           >
-            {point.value}
+            <span className="point-value">{point.value}</span>
+            {isColorBlindMode && showBorders && (
+              <>
+                <span
+                  className={`indicator-border shape-${indicators[point.colorIndex].border}`}
+                  aria-hidden="true"
+                />
+              </>
+            )}
           </button>
         ))}
         {isFinished ? (
@@ -138,13 +209,18 @@ function App() {
             }}
             className="button"
             onClick={() => {
-              let perfect = true;
+              const perfect = points
+                .filter((candidate) => !match(candidate, challenge))
+                .every(
+                  (candidate) =>
+                    !checkedPoints.has(
+                      `${candidate.value}-${candidate.colorIndex}`,
+                    ),
+                );
 
-              for (const button of document.querySelectorAll(".answer.wrong")) {
-                perfect = perfect && !button.classList.contains("checked");
-              }
-
-              points.sort(() => Math.random() - 0.5);
+              setPoints((current) =>
+                [...current].sort(() => Math.random() - 0.5),
+              );
 
               let newLevel = level;
 
@@ -153,7 +229,7 @@ function App() {
               }
 
               setLevel(newLevel);
-              setChallenge(makeChallenge(levelPatterns[newLevel]));
+              setChallenge(makeChallenge(levelPatterns[newLevel], colorDefinitions.length));
               setIsFinished(false);
             }}
           >
@@ -169,17 +245,74 @@ function App() {
             }}
             className="button"
             onClick={() => {
-              for (const button of document.getElementsByClassName("answer")) {
-                button.classList.add("checked");
-
-                setIsFinished(true);
-              }
+              const next = new Set(
+                points.map((point) => `${point.value}-${point.colorIndex}`),
+              );
+              setCheckedPoints(next);
+              setIsFinished(true);
             }}
           >
             ?!
           </button>
         )}
       </div>
+      <div className="accessibility-bar">
+        <button
+          type="button"
+          className={`mode-toggle ${isColorBlindMode ? "active" : ""}`}
+          onClick={() => {
+            setIsColorBlindMode((current) => {
+              const next = !current;
+              if (!next) {
+                setShowSettings(false);
+              }
+              return next;
+            });
+          }}
+        >
+          Mode daltonien {isColorBlindMode ? "activé" : "désactivé"}
+        </button>
+        {isColorBlindMode && (
+          <button
+            type="button"
+            className="settings-toggle"
+            onClick={() => {
+              setShowSettings((current) => !current);
+            }}
+          >
+            Paramètres
+          </button>
+        )}
+      </div>
+      {isColorBlindMode && showSettings && (
+        <div className="settings-panel" role="dialog" aria-label="Paramètres">
+          <p className="settings-title">
+            Choisis les indicateurs à afficher
+          </p>
+          <div className="settings-options">
+            <label className="settings-checkbox">
+              <input
+                type="checkbox"
+                checked={showPatterns}
+                onChange={(event) => {
+                  setShowPatterns(event.target.checked);
+                }}
+              />
+              Motifs
+            </label>
+            <label className="settings-checkbox">
+              <input
+                type="checkbox"
+                checked={showBorders}
+                onChange={(event) => {
+                  setShowBorders(event.target.checked);
+                }}
+              />
+              Bordures
+            </label>
+          </div>
+        </div>
+      )}
       <footer>
         Inspiré de <a href="https://booleangame.com/">Boolean Game</a>
       </footer>
