@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-
 import { useAutoAnimate } from "@formkit/auto-animate/react";
+import { useEffect, useState } from "react";
 
 import "./App.css";
 
@@ -51,8 +50,7 @@ const makeChallenge = (pattern: string, colorCount: number) => {
   return {
     globalNot: pattern.match(/!!/) && Math.random() < 0.5,
     colorNot: pattern.match(/!C/) && Math.random() < 0.5,
-    colorIndex:
-      pattern.match(/C/) && Math.floor(Math.random() * colorCount),
+    colorIndex: pattern.match(/C/) && Math.floor(Math.random() * colorCount),
     operand: pattern.match(/o/) && ["et", "ou"][Math.floor(Math.random() * 2)],
     numberNot: pattern.match(/!N/) && Math.random() < 0.5,
     number: pattern.match(/N/) && Math.ceil(Math.random() * 3),
@@ -103,7 +101,9 @@ function App() {
   const [showBorders, setShowBorders] = useState(true);
   const indicators = defaultIndicators;
   const [isFinished, setIsFinished] = useState(false);
-  const [checkedPoints, setCheckedPoints] = useState<Set<string>>(() => new Set());
+  const [checkedPoints, setCheckedPoints] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   const palette = isColorBlindMode
     ? colorDefinitions.map((color) => color.colorblind)
@@ -123,15 +123,13 @@ function App() {
       <span
         className={`color-swatch ${indicatorClasses} ${extraClassName ?? ""}`.trim()}
         style={{ backgroundColor: palette[colorIndex] }}
-        aria-label={colorDefinitions[colorIndex].label}
       >
+        {colorDefinitions[colorIndex].label}
         {isColorBlindMode && showBorders && (
-          <>
-            <span
-              className={`indicator-border shape-${indicator.border}`}
-              aria-hidden="true"
-            />
-          </>
+          <span
+            className={`indicator-border shape-${indicator.border}`}
+            aria-hidden="true"
+          />
         )}
       </span>
     );
@@ -178,9 +176,8 @@ function App() {
                 next.add(pointKey);
                 const allRightAnswersChecked = points
                   .filter((candidate) => match(candidate, challenge))
-                  .every(
-                    (candidate) =>
-                      next.has(`${candidate.value}-${candidate.colorIndex}`),
+                  .every((candidate) =>
+                    next.has(`${candidate.value}-${candidate.colorIndex}`),
                   );
                 setIsFinished(allRightAnswersChecked);
                 return next;
@@ -190,12 +187,10 @@ function App() {
           >
             <span className="point-value">{point.value}</span>
             {isColorBlindMode && showBorders && (
-              <>
-                <span
-                  className={`indicator-border shape-${indicators[point.colorIndex].border}`}
-                  aria-hidden="true"
-                />
-              </>
+              <span
+                className={`indicator-border shape-${indicators[point.colorIndex].border}`}
+                aria-hidden="true"
+              />
             )}
           </button>
         ))}
@@ -229,7 +224,9 @@ function App() {
               }
 
               setLevel(newLevel);
-              setChallenge(makeChallenge(levelPatterns[newLevel], colorDefinitions.length));
+              setChallenge(
+                makeChallenge(levelPatterns[newLevel], colorDefinitions.length),
+              );
               setIsFinished(false);
             }}
           >
@@ -270,7 +267,7 @@ function App() {
             });
           }}
         >
-          Mode daltonien {isColorBlindMode ? "activé" : "désactivé"}
+          {isColorBlindMode ? "Désactiver" : "Activer"} le mode daltonien
         </button>
         {isColorBlindMode && (
           <button
@@ -286,9 +283,7 @@ function App() {
       </div>
       {isColorBlindMode && showSettings && (
         <div className="settings-panel" role="dialog" aria-label="Paramètres">
-          <p className="settings-title">
-            Choisis les indicateurs à afficher
-          </p>
+          <p className="settings-title">Choisis les indicateurs à afficher</p>
           <div className="settings-options">
             <label className="settings-checkbox">
               <input

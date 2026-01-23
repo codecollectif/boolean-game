@@ -77,8 +77,8 @@
   margin: 1rem 0 0.5rem;
 }
 
-.accessibility-bar button{
-    background: revert;
+.accessibility-bar button {
+  background: revert;
 }
 
 .mode-toggle.active {
@@ -121,10 +121,8 @@
 .color-swatch {
   width: 1.8rem;
   height: 1.8rem;
+  padding-left: 1.8rem;
   border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
 }
 
@@ -134,29 +132,29 @@
 }
 
 .indicator-border {
-    position: absolute;
-    inset: -1px;
-    pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
 }
 
 @media (prefers-color-scheme: dark) {
-    .indicator-border{
-        border-color:white;
-        box-shadow: 0 0 2px black;
-    }
-    .accessibility-bar button{
-        background: hsl(0 0% 98% / 6%);
-    }
+  .indicator-border {
+    border-color: white;
+    box-shadow: 0 0 2px black;
+  }
+  .accessibility-bar button {
+    background: hsl(0 0% 98% / 6%);
+  }
 }
 @media (prefers-color-scheme: light) {
-    .indicator-border{
-        border-color:black;
-        box-shadow: 0 0 2px black;
-    }
+  .indicator-border {
+    border-color: black;
+    box-shadow: 0 0 2px black;
+  }
 }
 
-.challenge .indicator-border{
-    inset: 0;
+.challenge .indicator-border {
+  inset: 0;
 }
 
 .pattern-diagonal {
@@ -226,17 +224,16 @@
 }
 
 /* Add contrast to the point value */
-.point-value{
-    line-height: 0.85;
-    display: inline-block;
-    background-color: rgb(131 131 131 / 26%);
-    backdrop-filter: blur(10px);
-    border-radius: 50%;
+.point-value {
+  line-height: 0.85;
+  display: inline-block;
+  background-color: rgb(131 131 131 / 26%);
+  backdrop-filter: blur(10px);
+  border-radius: 50%;
 }
 
-#root:has(.accessibility-bar .mode-toggle.active) .answer.checked::after
-{
-    top: 50%; /* Triangle-clip path prevents the element to overflow */
+#root:has(.accessibility-bar .mode-toggle.active) .answer.checked::after {
+  top: 50%; /* Triangle-clip path prevents the element to overflow */
 }
 
 @media (min-width: 380px) {
